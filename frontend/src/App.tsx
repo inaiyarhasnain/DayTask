@@ -446,6 +446,9 @@ export function App() {
           </a>
 
           <nav className="site-nav" aria-label="Primary navigation">
+            <a href="#about" className="nav-link">
+              About
+            </a>
             <a href="#features" className="nav-link">
               Features
             </a>
@@ -1092,6 +1095,56 @@ export function App() {
         </div>
       </section>
 
+      {/* About & Purpose Section */}
+      <section id="about" className="landing-section landing-section-alt">
+        <div className="landing-container about-grid">
+          <div className="about-copy">
+            <span className="sage-pill">About &amp; Purpose</span>
+            <h2 className="landing-heading">Why DayTask exists</h2>
+            <p className="landing-lead">
+              Most to-do lists pile up tasks without respecting how much time a day
+              actually holds. DayTask was built to give individuals, students, and
+              teams one calm place to focus on their Top 3 Priorities, time-block
+              realistic hours, organize every life space, and close each evening with
+              intentional reflection.
+            </p>
+          </div>
+
+          <div
+            className="about-live-card tilt-card"
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+          >
+            <span className="burgundy-pill">Live Production App</span>
+            <h3>Access DayTask Anywhere</h3>
+            <p className="about-live-desc">
+              Always-on cloud workspace synced to your account across desktop and mobile.
+            </p>
+            <a
+              href="https://daytask-808523907959.us-central1.run.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="live-url-box"
+            >
+              https://daytask-808523907959.us-central1.run.app
+            </a>
+            <div className="owner-links">
+              <a
+                href="https://daytask-808523907959.us-central1.run.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm"
+              >
+                Open Live URL
+              </a>
+              <a href="#planner" className="btn btn-secondary btn-sm">
+                Go to Planner
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section id="features" className="landing-section">
         <div className="landing-container">
@@ -1345,6 +1398,7 @@ export function App() {
 
           <div className="footer-col">
             <h4>Product</h4>
+            <a href="#about">About &amp; Purpose</a>
             <a href="#features">Features</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#planner">Live Planner</a>
