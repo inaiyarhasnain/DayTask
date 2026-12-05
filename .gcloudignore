@@ -1,0 +1,8 @@
+.gcloudignore
+.git
+.gitignore
+frontend/node_modules/
+frontend/dist/
+backend/target/
+backend/data/
+*.log

@@ -1,0 +1,17 @@
+services:
+  daytask:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daytask-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - daytask-data:/app/data
+    environment:
+      - PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:h2:file:/app/data/tasksdb;AUTO_SERVER=TRUE
+    restart: unless-stopped
+
+volumes:
+  daytask-data:
