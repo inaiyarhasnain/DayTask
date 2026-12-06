@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef } from 'react';
 
+import type { PlanTier } from '../api/billing';
+
 interface PricingDialogProps {
   open: boolean;
   onClose: () => void;
+  onSelectPlan?: (plan: PlanTier) => void;
 }
 
-export function PricingDialog({ open, onClose }: PricingDialogProps) {
+export function PricingDialog({ open, onClose, onSelectPlan }: PricingDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -120,9 +123,12 @@ export function PricingDialog({ open, onClose }: PricingDialogProps) {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => {
+              dialogRef.current?.close();
+              onSelectPlan?.('PRO');
+            }}
           >
-            Start 14-Day Free Trial
+            Upgrade to Pro ($8/mo)
           </button>
         </div>
 
@@ -140,9 +146,12 @@ export function PricingDialog({ open, onClose }: PricingDialogProps) {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => {
+              dialogRef.current?.close();
+              onSelectPlan?.('TEAM');
+            }}
           >
-            Contact Sales
+            Upgrade to Team ($18/seat)
           </button>
         </div>
       </div>

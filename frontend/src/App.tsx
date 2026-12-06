@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fetchCurrentUser, getAuthToken, setAuthToken } from './api/auth';
+import { fetchSubscription, type PlanTier, type SubscriptionInfo } from './api/billing';
 import {
   createTask,
   deleteTask,
@@ -9,6 +10,7 @@ import {
   updateTask,
 } from './api/tasks';
 import { AuthDialog, type UserSession } from './components/AuthDialog';
+import { CheckoutDialog } from './components/CheckoutDialog';
 import { ConfirmDeleteDialog } from './components/ConfirmDeleteDialog';
 import { HeroShowcaseAnimation } from './components/HeroShowcaseAnimation';
 import { HowItWorksSection } from './components/HowItWorksSection';
@@ -163,6 +165,9 @@ export function App() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [pricingOpen, setPricingOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanTier>('PRO');
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
 
   const [socialHandles] = useState<SocialHandle[]>(() => loadSocialHandles());
 
@@ -259,9 +264,12 @@ export function App() {
         .then((u) => {
           setUser(u);
           localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
+          return fetchSubscription();
         })
+        .then((sub) => setSubscription(sub))
         .catch(() => {
           setUser(null);
+          setSubscription(null);
           localStorage.removeItem(USER_STORAGE_KEY);
         });
     }
@@ -370,7 +378,20 @@ export function App() {
     } catch {
       // ignore
     }
+    fetchSubscription()
+      .then((sub) => setSubscription(sub))
+      .catch(() => setSubscription(null));
     setAnnouncement(`Signed in as ${session.name}.`);
+  };
+
+  const openCheckout = (plan: PlanTier) => {
+    if (!user) {
+      setAuthMode('signin');
+      setAuthOpen(true);
+      return;
+    }
+    setCheckoutPlan(plan);
+    setCheckoutOpen(true);
   };
 
   const handleSignOut = () => {
@@ -479,7 +500,10 @@ export function App() {
 
             {user ? (
               <div className="user-session-bar">
-                <span className="sage-pill">{user.name}</span>
+                <span className="sage-pill">
+                  {user.name}
+                  {subscription && subscription.plan !== 'STARTER' ? ` · ${subscription.plan}` : ''}
+                </span>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -1262,7 +1286,7 @@ export function App() {
               </a>
             </div>
 
-            <div className="pricing-card pricing-card-featured">
+            <div className="pricing-card pricing-card-featured tilt-card" onPointerMove={handleCardPointerMove} onPointerLeave={handleCardPointerLeave}>
               <span className="burgundy-pill">Pro · Most Popular</span>
               <h3 className="pricing-price">
                 $8<span>/mo</span>
@@ -1276,13 +1300,13 @@ export function App() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => setPricingOpen(true)}
+                onClick={() => openCheckout('PRO')}
               >
-                Compare Plans
+                {subscription?.plan === 'PRO' ? 'Active · Manage Payment' : 'Upgrade with Card / UPI'}
               </button>
             </div>
 
-            <div className="pricing-card">
+            <div className="pricing-card tilt-card" onPointerMove={handleCardPointerMove} onPointerLeave={handleCardPointerLeave}>
               <span className="mono-meta">Team</span>
               <h3 className="pricing-price">
                 $18<span>/seat</span>
@@ -1293,9 +1317,13 @@ export function App() {
                 <li>Workload &amp; Capacity Tracking</li>
                 <li>Priority Support &amp; SSO</li>
               </ul>
-              <a href="#contact" className="btn btn-secondary">
-                Contact Owner
-              </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => openCheckout('TEAM')}
+              >
+                {subscription?.plan === 'TEAM' ? 'Active · Manage Payment' : 'Upgrade Team Plan'}
+              </button>
             </div>
           </div>
         </div>
@@ -1477,7 +1505,21 @@ export function App() {
         onConfirm={handleConfirmDelete}
       />
 
-      <PricingDialog open={pricingOpen} onClose={() => setPricingOpen(false)} />
+      <PricingDialog
+        open={pricingOpen}
+        onClose={() => setPricingOpen(false)}
+        onSelectPlan={openCheckout}
+      />
+
+      <CheckoutDialog
+        open={checkoutOpen}
+        initialPlan={checkoutPlan}
+        onClose={() => setCheckoutOpen(false)}
+        onSuccess={(sub) => {
+          setSubscription(sub);
+          setAnnouncement(`Subscribed to ${sub.plan} via ${sub.paymentLabel}.`);
+        }}
+      />
     </div>
   );
 }
